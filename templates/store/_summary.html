@@ -1,0 +1,13 @@
+<div class="summary-panel">
+  <h2>Order Summary</h2>
+  <dl class="summary-rows">
+    <dt>Subtotal ({{ cart.item_count }} item{{ cart.item_count|pluralize }})</dt><dd>৳{{ cart.subtotal|floatformat:2 }}</dd>
+    <dt>Shipping</dt><dd>{% if cart.shipping == 0 %}FREE{% else %}৳{{ cart.shipping|floatformat:2 }}{% endif %}</dd>
+    <dt>Tax (5%)</dt><dd>৳{{ cart.tax|floatformat:2 }}</dd>
+  </dl>
+  <div class="summary-total"><span>Total</span><span>৳{{ cart.total|floatformat:2 }}</span></div>
+  {% if cta %}
+    <a href="{% url 'store:checkout' %}" class="btn btn-grad w-100 mt-3">Proceed to Checkout</a>
+    <p class="text-center text-muted small mt-2 mb-0">Secure checkout</p>
+  {% endif %}
+</div>

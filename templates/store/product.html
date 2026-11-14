@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}{{ item.title }}{% endblock %}
+{% block content %}
+<div class="container-xl py-5">
+  <div class="row g-5">
+    <div class="col-md-6 text-center">
+      {% if item.image %}<img class="detail-img" src="{{ item.image.url }}" alt="{{ item.title }}">{% else %}<div class="img-placeholder big">🐾</div>{% endif %}
+    </div>
+    <div class="col-md-6">
+      <span class="badge badge-cat">{{ item.categories }}</span>
+      {% if item.label %}<span class="badge text-bg-warning ms-1">{{ item.label }}</span>{% endif %}
+      <h1 class="detail-title mt-2">{{ item.title }}</h1>
+      <div class="detail-price">
+        {% if item.has_discount %}<del>৳ {{ item.price|floatformat:2 }}</del> <strong>৳ {{ item.current_price|floatformat:2 }}</strong>
+          <span class="badge text-bg-danger ms-2">-{{ item.discount_percent }}%</span>
+        {% else %}<strong>৳ {{ item.price|floatformat:2 }}</strong>{% endif %}
+      </div>
+      {% if item.in_stock %}<p class="text-success">In Stock ({{ item.stock }} available)</p>{% else %}<p class="text-danger">Out of Stock</p>{% endif %}
+      <hr>
+
+      {% if variations %}
+        <div class="mb-3">
+          {% for v in variations %}
+            <div class="mb-2"><strong>{{ v.name }}:</strong>
+              {% for iv in v.itemvariation_set.all %}<span class="badge rounded-pill text-bg-light border">{{ iv.value }}</span> {% endfor %}
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <h2 class="h4">Description</h2>
+      <p class="text-muted" style="white-space: pre-line">{{ item.description|default:"No description provided." }}</p>
+
+      <div class="d-flex flex-wrap gap-3 mt-4">
+        <form action="{% url 'store:add_to_cart' item.slug %}" method="post">{% csrf_token %}
+          <button class="btn btn-primary" type="submit" {% if not item.in_stock %}disabled{% endif %}><i class="fa-solid fa-cart-plus"></i> ADD TO CART</button>
+        </form>
+        {% if cart_line %}
+        <form action="{% url 'store:remove_from_cart' item.slug %}" method="post">{% csrf_token %}
+          <input type="hidden" name="next" value="{{ item.get_absolute_url }}">
+          <button class="btn btn-warning text-white" type="submit"><i class="fa-solid fa-cart-arrow-down"></i> REMOVE FROM CART</button>
+        </form>
+        <span class="align-self-center text-muted small">{{ cart_line.quantity }} in your cart</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

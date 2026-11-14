@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Checkout{% endblock %}
+{% block content %}
+<div class="container-xl py-4">
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="card shadow-sm"><div class="card-body p-4">
+        <h1 class="h3 mb-4">Delivery &amp; payment</h1>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {{ form.non_field_errors }}
+          <div class="row g-3">
+            <div class="col-md-6">{{ form.name.label_tag }}{{ form.name }}{{ form.name.errors }}</div>
+            <div class="col-md-6">{{ form.email.label_tag }}{{ form.email }}{{ form.email.errors }}</div>
+            <div class="col-md-6">{{ form.phone.label_tag }}{{ form.phone }}{{ form.phone.errors }}</div>
+            <div class="col-md-6">{{ form.city.label_tag }}{{ form.city }}{{ form.city.errors }}</div>
+            <div class="col-12">{{ form.address.label_tag }}{{ form.address }}{{ form.address.errors }}</div>
+          </div>
+          <h2 class="h5 mt-4">Payment method</h2>
+          <div id="payment-methods" class="mb-2">
+            {% for radio in form.payment_method %}
+              <div class="form-check">{{ radio.tag }} <label class="form-check-label" for="{{ radio.id_for_label }}">{{ radio.choice_label }}</label></div>
+            {% endfor %}
+            {{ form.payment_method.errors }}
+          </div>
+          <div id="bkash-fields" class="bkash-box">
+            <p class="small mb-2">Send <strong>৳{{ cart.total|floatformat:2 }}</strong> via bKash <em>Send Money</em> to <strong>{{ bkash_number }}</strong>, then enter the details below.</p>
+            <div class="row g-3">
+              <div class="col-md-6">{{ form.bkash_number.label_tag }}{{ form.bkash_number }}{{ form.bkash_number.errors }}</div>
+              <div class="col-md-6">{{ form.bkash_transaction.label_tag }}{{ form.bkash_transaction }}{{ form.bkash_transaction.errors }}</div>
+            </div>
+          </div>
+          <button class="btn btn-grad mt-4" type="submit">Place order</button>
+          <a class="btn btn-link mt-4" href="{% url 'store:cart' %}">Back to cart</a>
+        </form>
+      </div></div>
+    </div>
+    <div class="col-lg-5">
+      <div class="summary-panel mb-3">
+        <h2>Your items</h2>
+        <ul class="list-unstyled mb-0">
+          {% for line in lines %}<li class="d-flex justify-content-between py-1"><span>{{ line.quantity }} × {{ line.item.title }}</span><span>৳{{ line.get_total|floatformat:2 }}</span></li>{% endfor %}
+        </ul>
+      </div>
+      {% include "store/_summary.html" %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+  (function () {
+    var box = document.getElementById('bkash-fields');
+    function sync() {
+      var sel = document.querySelector('input[name="payment_method"]:checked');
+      box.style.display = sel && sel.value === 'BKASH' ? 'block' : 'none';
+    }
+    document.querySelectorAll('input[name="payment_method"]').forEach(function (r) { r.addEventListener('change', sync); });
+    sync();
+  })();
+</script>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}My orders{% endblock %}
+{% block content %}
+<div class="container-xl py-4">
+  <h1 class="h3 mb-4">My orders</h1>
+  {% for o in orders %}
+  <div class="card shadow-sm mb-3"><div class="card-body">
+    <div class="d-flex flex-wrap justify-content-between gap-2">
+      <div><strong>Order #{{ o.pk }}</strong> <span class="text-muted small">· {{ o.created_at|date:"d M Y, H:i" }}</span></div>
+      <span class="badge status-{{ o.status|lower }}">{{ o.get_status_display }}</span>
+    </div>
+    <ul class="mt-2 mb-2">
+      {% for oi in o.orderitem_set.all %}<li>{{ oi.quantity }} × {{ oi.item.title }} — ৳{{ oi.get_total|floatformat:2 }}</li>{% endfor %}
+    </ul>
+    <div class="small text-muted">{{ o.get_payment_method_display }} · Deliver to {{ o.address }}, {{ o.city }}</div>
+    <div class="fw-bold mt-1">Total ৳{{ o.order_total|floatformat:2 }}</div>
+  </div></div>
+  {% empty %}
+  <div class="text-center text-muted py-5"><p>You haven't placed any orders yet.</p><a class="btn btn-primary" href="{% url 'store:home' %}">Start shopping</a></div>
+  {% endfor %}
+</div>
+{% endblock %}

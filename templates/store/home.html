@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}{% if is_filtered %}Search results{% else %}Home{% endif %}{% endblock %}
+{% block content %}
+{% if not is_filtered %}
+<section id="heroCarousel" class="carousel slide mw-hero" data-bs-ride="carousel">
+  <div class="carousel-indicators">
+    <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" class="active" aria-label="Slide 1"></button>
+    <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="1" aria-label="Slide 2"></button>
+    <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="2" aria-label="Slide 3"></button>
+  </div>
+  <div class="carousel-inner">
+    <div class="carousel-item active"><div class="hero-slide">
+      <h1>MewWoofBD</h1><p class="lead">Love. Care. Treats. Delivered.</p>
+      <p>Total Pet Care. Total Peace of Mind.</p>
+      <a href="#products" class="btn btn-hero">EXPLORE PRODUCTS <i class="fa-solid fa-paw"></i></a>
+    </div></div>
+    <div class="carousel-item"><div class="hero-slide">
+      <h1>Medicines at your door</h1><p class="lead">Genuine pet medicines with doorstep delivery across Bangladesh.</p>
+      <a href="{% url 'store:home' %}?category=Medicine#products" class="btn btn-hero">SHOP MEDICINES <i class="fa-solid fa-pills"></i></a>
+    </div></div>
+    <div class="carousel-item"><div class="hero-slide">
+      <h1>Pay your way</h1><p class="lead">bKash or Cash on Delivery. Free shipping on every order.</p>
+      <a href="#products" class="btn btn-hero">START SHOPPING <i class="fa-solid fa-bag-shopping"></i></a>
+    </div></div>
+  </div>
+  <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev"><span class="carousel-control-prev-icon"></span><span class="visually-hidden">Previous</span></button>
+  <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next"><span class="carousel-control-next-icon"></span><span class="visually-hidden">Next</span></button>
+</section>
+{% endif %}
+
+<section id="products" class="container-xl py-4">
+  <div class="d-flex flex-wrap gap-2 mb-4 justify-content-center">
+    <a class="chip {% if not category %}active{% endif %}" href="{% url 'store:home' %}{% if query %}?q={{ query|urlencode }}{% endif %}#products">All</a>
+    {% for c in categories %}
+      <a class="chip {% if category == c %}active{% endif %}" href="?category={{ c|urlencode }}{% if query %}&q={{ query|urlencode }}{% endif %}#products">{{ c }}</a>
+    {% endfor %}
+  </div>
+
+  {% if query %}<h2 class="h5 mb-3">Results for “{{ query }}”</h2>{% endif %}
+
+  {% if page.object_list %}
+    <div class="row g-4">
+      {% for item in page %}
+        <div class="col-12 col-sm-6 col-lg-3">{% include "store/_item_card.html" %}</div>
+      {% endfor %}
+    </div>
+    {% if page.paginator.num_pages > 1 %}
+    <nav class="mt-4" aria-label="Pagination"><ul class="pagination justify-content-center">
+      {% if page.has_previous %}<li class="page-item"><a class="page-link" href="?{% if qs %}{{ qs }}&{% endif %}page={{ page.previous_page_number }}#products">Previous</a></li>{% endif %}
+      <li class="page-item disabled"><span class="page-link">Page {{ page.number }} of {{ page.paginator.num_pages }}</span></li>
+      {% if page.has_next %}<li class="page-item"><a class="page-link" href="?{% if qs %}{{ qs }}&{% endif %}page={{ page.next_page_number }}#products">Next</a></li>{% endif %}
+    </ul></nav>
+    {% endif %}
+  {% else %}
+    <div class="text-center text-muted py-5">
+      <div class="display-4">😿</div>
+      <p class="mt-2">No products found. <a href="{% url 'store:home' %}">Browse everything</a>.</p>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
